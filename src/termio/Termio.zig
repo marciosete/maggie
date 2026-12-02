@@ -79,7 +79,14 @@ thread_enter_state: ?*ThreadEnterState = null,
 /// prompt if it comes within `pending_input_grace`, and dropped otherwise:
 /// a prompt that late means something else took the terminal first, such
 /// as a program a startup file runs, and the input would have gone to it.
+/// Input that waits for the prompt (`pending_input_waits`) is never dropped.
 pending_input: ?[]u8 = null,
+
+/// The pending input is written at the first prompt however late it is.
+/// A slow start, such as twenty shells at once on a machine that has just
+/// booted, looks the same on the clock as a program that took the
+/// terminal, and input that must not be lost can't be left to the clock.
+pending_input_waits: bool = false,
 
 /// When the subprocess started, for the pending input's grace period.
 pending_input_start: std.Io.Timestamp = undefined,
@@ -103,6 +110,9 @@ const ThreadEnterState = struct {
     /// if it fails, because Exec only starts once.
     input: configpkg.io.RepeatableReadableIO,
 
+    /// The input waits for the shell's first prompt however late it is.
+    input_waits: bool,
+
     pub fn create(
         alloc: Allocator,
         config: *const configpkg.Config,
@@ -125,6 +135,7 @@ const ThreadEnterState = struct {
         ptr.* = .{
             .arena = arena,
             .input = input,
+            .input_waits = config.@"_input-wait-for-prompt",
         };
         return ptr;
     }
@@ -458,6 +469,7 @@ pub fn threadEnter(
             return error.InputFailed;
         };
         self.pending_input_start = .now(global.io(), .awake);
+        self.pending_input_waits = if (self.thread_enter_state) |v| v.input_waits else false;
         return;
     }
 
@@ -480,7 +492,7 @@ pub fn shellPrompt(self: *Termio, td: *ThreadData) !void {
 
     const now: std.Io.Timestamp = .now(global.io(), .awake);
     const elapsed = self.pending_input_start.durationTo(now).toNanoseconds();
-    if (elapsed > pending_input_grace_ns) {
+    if (!pendingInputOnTime(elapsed, self.pending_input_waits)) {
         log.info("first prompt after {d}s, dropping initial input", .{
             @divTrunc(elapsed, std.time.ns_per_s),
         });
@@ -488,6 +500,28 @@ pub fn shellPrompt(self: *Termio, td: *ThreadData) !void {
     }
 
     try self.queueWrite(td, input, false);
+}
+
+/// Whether input held for the first prompt is still typed at a prompt
+/// that came `elapsed_ns` after the subprocess started.
+fn pendingInputOnTime(elapsed_ns: i96, waits: bool) bool {
+    return waits or elapsed_ns <= pending_input_grace_ns;
+}
+
+test "pending input is dropped at a late prompt unless it waits" {
+    const testing = std.testing;
+    const s = std.time.ns_per_s;
+
+    // On time, either way.
+    try testing.expect(pendingInputOnTime(0, false));
+    try testing.expect(pendingInputOnTime(pending_input_grace_ns, false));
+    try testing.expect(pendingInputOnTime(pending_input_grace_ns, true));
+
+    // Late: something else had the terminal, unless the input waits.
+    try testing.expect(!pendingInputOnTime(pending_input_grace_ns + 1, false));
+    try testing.expect(!pendingInputOnTime(25 * s, false));
+    try testing.expect(pendingInputOnTime(25 * s, true));
+    try testing.expect(pendingInputOnTime(3600 * s, true));
 }
 
 fn dropPendingInput(self: *Termio) void {

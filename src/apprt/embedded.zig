@@ -517,6 +517,10 @@ pub const Surface = struct {
         /// Wait after the command exits
         wait_after_command: bool = false,
 
+        /// Write the initial input at the shell's first prompt however
+        /// late it is, rather than drop it when the prompt is late.
+        initial_input_wait_for_prompt: bool = false,
+
         /// Context for the new surface
         context: apprt.surface.NewSurfaceContext = .window,
     };
@@ -625,6 +629,7 @@ pub const Surface = struct {
                 alloc,
                 .{ .raw = try buf.toOwnedSliceSentinel(0) },
             );
+            config.@"_input-wait-for-prompt" = opts.initial_input_wait_for_prompt;
         }
 
         // Wait after command

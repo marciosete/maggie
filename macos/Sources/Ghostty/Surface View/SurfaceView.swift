@@ -602,6 +602,13 @@ extension Ghostty {
         /// Extra input to send as stdin
         var initialInput: String?
 
+        /// The initial input is typed at the shell's first prompt however late that is.
+        /// Otherwise it is dropped when the prompt takes more than 15 seconds, which
+        /// says a program had the terminal first but is also what a Mac that has just
+        /// booted looks like. For input that must not be lost, such as the command
+        /// that resumes a session.
+        var initialInputWaitsForPrompt: Bool = false
+
         /// Wait after the command
         var waitAfterCommand: Bool = false
 
@@ -648,6 +655,7 @@ extension Ghostty {
 
             // Set wait after command
             config.wait_after_command = waitAfterCommand
+            config.initial_input_wait_for_prompt = initialInputWaitsForPrompt
 
             // Set context
             config.context = context

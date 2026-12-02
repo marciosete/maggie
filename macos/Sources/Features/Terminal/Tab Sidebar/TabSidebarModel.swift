@@ -941,6 +941,7 @@ final class TabSidebarModel: ObservableObject {
             var config = baseConfig ?? Ghostty.SurfaceConfiguration()
             config.workingDirectory = configuration.workingDirectory ?? config.workingDirectory
             config.initialInput = configuration.initialInput
+            config.initialInputWaitsForPrompt = configuration.initialInputWaitsForPrompt
             config.environmentVariables.merge(configuration.environmentVariables) { _, new in new }
             baseConfig = config
         }

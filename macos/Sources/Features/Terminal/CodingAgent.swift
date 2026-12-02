@@ -345,6 +345,36 @@ enum AgentSession: Equatable {
     }
 }
 
+/// The agent session a terminal was restored with. The terminal is saved with it again
+/// until the agent is seen running there, however long that takes: an agent can be slow
+/// to start and register, or never be started at all, as when the Mac has just booted
+/// and twenty terminals resume at once, and a save in between mustn't lose the session.
+/// From then on the terminal is saved with whatever runs in it, so a session that was
+/// exited stays exited. A session that can no longer be resumed, its transcript gone,
+/// is let go.
+struct RestoredAgentSession {
+    private(set) var session: AgentSession?
+
+    init(_ session: AgentSession? = nil) {
+        self.session = session
+    }
+
+    /// The session to save for the terminal, given the one `running` in it now.
+    mutating func toSave(
+        running: AgentSession?,
+        canResume: (AgentSession) -> Bool = { $0.transcript != nil }
+    ) -> AgentSession? {
+        if let running {
+            session = nil
+            return running
+        }
+        if let restored = session, !canResume(restored) {
+            session = nil
+        }
+        return session
+    }
+}
+
 extension AgentSession: Codable {
     private enum CodingKeys: String, CodingKey {
         case agent

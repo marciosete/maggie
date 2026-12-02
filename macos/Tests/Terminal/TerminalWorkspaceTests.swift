@@ -62,6 +62,62 @@ struct TerminalWorkspaceTests {
         #expect(TerminalWorkspace.merging(Data("x".utf8), lost: lost) == nil)
     }
 
+    private static let terminal = "E247389F-09D1-432F-B055-DA04F726E609"
+    private static let session = "977B4F2C-1EAC-498A-9D68-C338D75C4B34"
+
+    private static func tab(terminal: String = terminal, session: String? = session) -> [String: Any] {
+        var view: [String: Any] = ["uuid": terminal, "pwd": "/tmp", "isUserSetTitle": false]
+        if let session { view["claudeCodeSession"] = ["id": session, "cwd": "/tmp"] }
+        return ["focusedSurface": terminal, "surfaceTree": ["version": 1, "root": ["view": view]]]
+    }
+
+    /// A terminal keeps its id across a restore. One that came back without its session,
+    /// as after a launch where the agents never started, isn't the tab that was saved:
+    /// the backup still offers the session.
+    @Test func aSavedSessionIsMissingWhileOnlyItsTerminalIsOpen() throws {
+        let saved = Self.tab()
+        #expect(!TerminalWorkspace.isOpen(saved, among: []))
+        #expect(!TerminalWorkspace.isOpen(saved, among: [Self.terminal.lowercased()]),
+                "the terminal alone, open with no session or another one")
+        #expect(TerminalWorkspace.isOpen(saved, among: [Self.session.lowercased()]))
+        #expect(TerminalWorkspace.isOpen(saved, among: [Self.terminal.lowercased(), Self.session.lowercased()]))
+
+        // A tab saved without a session is its terminals.
+        let plain = Self.tab(session: nil)
+        #expect(TerminalWorkspace.isOpen(plain, among: [Self.terminal.lowercased()]))
+        #expect(!TerminalWorkspace.isOpen(plain, among: [Self.session.lowercased()]))
+
+        // The panel counts the same way.
+        let data = try JSONSerialization.data(withJSONObject: [
+            "stateVersion": 7, "windows": [["tabs": [saved, plain]]],
+        ])
+        let counts = try #require(TerminalWorkspace.count(data, open: [Self.terminal.lowercased()]))
+        #expect(counts.open == 1)
+        #expect(counts.missing == 1)
+    }
+
+    /// A session reopened next to the terminal that lost it gets a terminal id of its own.
+    @Test func aReopenedTabDoesNotShareAnOpenTerminalsID() throws {
+        func ids(_ tab: [String: Any]) throws -> (terminal: String, focused: String, session: String?) {
+            let tree = try #require(tab["surfaceTree"] as? [String: Any])
+            let view = try #require((tree["root"] as? [String: Any])?["view"] as? [String: Any])
+            return (
+                try #require(view["uuid"] as? String),
+                try #require(tab["focusedSurface"] as? String),
+                (view["claudeCodeSession"] as? [String: Any])?["id"] as? String)
+        }
+
+        let fresh = try ids(TerminalWorkspace.withFreshTerminalIDs(Self.tab(), taken: [Self.terminal.lowercased()]))
+        #expect(fresh.terminal != Self.terminal)
+        #expect(UUID(uuidString: fresh.terminal) != nil)
+        #expect(fresh.focused == fresh.terminal, "focus follows the terminal to its new id")
+        #expect(fresh.session == Self.session, "the session is the one saved")
+
+        let kept = try ids(TerminalWorkspace.withFreshTerminalIDs(Self.tab(), taken: []))
+        #expect(kept.terminal == Self.terminal)
+        #expect(kept.focused == Self.terminal)
+    }
+
     @Test func historyEntriesAreNamedByTheirTimeAndLoss() {
         // The directory may hold anything on the machine running the tests, so only the
         // naming is checked, through the entries it yields.

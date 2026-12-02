@@ -4049,6 +4049,11 @@ _replay_steps: std.ArrayList(Replay.Step) = .empty,
 /// Set to true if Ghostty was executed as xdg-terminal-exec on Linux.
 @"_xdg-terminal-exec": bool = false,
 
+/// Set by an apprt for input that must not be lost: `input` held for the
+/// shell's first prompt is written at that prompt however late it is,
+/// rather than dropped after 15 seconds.
+@"_input-wait-for-prompt": bool = false,
+
 pub fn deinit(self: *Config) void {
     if (self._arena) |arena| arena.deinit();
     self.* = undefined;

@@ -183,6 +183,10 @@ struct ClaudeCodeSessionTests {
         #expect(config.initialInput == "claude --resume 2f19b620-e06f-43d9-9cfe-fc93924c3c2d\n")
         #expect(config.command == nil)
 
+        // A Mac that has just booted can take a minute to show twenty prompts. The
+        // command that resumes a session is typed at the prompt whenever it comes.
+        #expect(config.initialInputWaitsForPrompt)
+
         // Shell startup files that start Claude Code in every new terminal can skip it.
         #expect(config.environmentVariables == [
             "GHOSTTY_CLAUDE_CODE_RESUME": "2f19b620-e06f-43d9-9cfe-fc93924c3c2d",
@@ -206,6 +210,7 @@ struct ClaudeCodeSessionTests {
         let config = decoded.surfaceConfiguration
         #expect(config.workingDirectory == "/Users/me/project")
         #expect(config.initialInput == "\(CodingAgent.codex.launchCommand) resume 01a0b160-4a3f-76f3-8ebb-6c2151615b9a\n")
+        #expect(config.initialInputWaitsForPrompt)
         #expect(config.environmentVariables == ["MAGGIE_CLAUDE_CODE_START": "1", "MAGGIE_AGENT": "codex"])
     }
 
@@ -223,6 +228,7 @@ struct ClaudeCodeSessionTests {
         let config = decoded.surfaceConfiguration
         #expect(config.workingDirectory == "/Users/me/project")
         #expect(config.initialInput == nil)
+        #expect(!config.initialInputWaitsForPrompt)
         #expect(config.environmentVariables.isEmpty)
     }
 

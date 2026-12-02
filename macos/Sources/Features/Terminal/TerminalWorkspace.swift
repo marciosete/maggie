@@ -375,7 +375,7 @@ final class TerminalWorkspace: ObservableObject {
         let open = openIdentities()
         let missing = lostWindows
             .flatMap { $0["tabs"] as? [[String: Any]] ?? [] }
-            .filter { identities(of: $0).isDisjoint(with: open) }
+            .filter { !isOpen($0, among: open) }
         guard !missing.isEmpty else { return data }
 
         if windows.isEmpty {
@@ -393,8 +393,8 @@ final class TerminalWorkspace: ObservableObject {
 
     /// Opens the tabs of a saved workspace that aren't open now: in the window they were
     /// in while it still shows any of them, otherwise in a new window where theirs was.
-    /// A tab is open when any of its terminals, or the agent session in one, is.
-    /// Returns how many tabs were opened.
+    /// A tab saved with an agent session is open when that session is, and any other
+    /// tab when one of its terminals is (see `isOpen`). Returns how many tabs were opened.
     @discardableResult
     func reopenMissing(from data: Data) -> Int {
         guard isEnabled, let ghostty,
@@ -407,18 +407,19 @@ final class TerminalWorkspace: ObservableObject {
         var opened = 0
         for var saved in windows {
             guard let tabs = saved["tabs"] as? [[String: Any]] else { continue }
-            let missing = tabs.filter { Self.identities(of: $0).isDisjoint(with: open) }
+            let missing = tabs.filter { !Self.isOpen($0, among: open) }
             guard !missing.isEmpty else { continue }
 
             // Decoding a tab starts its terminals, so only the missing ones are decoded.
-            saved["tabs"] = missing
+            saved["tabs"] = missing.map { Self.withFreshTerminalIDs($0, taken: open) }
             guard let windowData = try? JSONSerialization.data(withJSONObject: ["stateVersion": version, "windows": [saved]]),
                   let snapshot = try? JSONDecoder().decode(Snapshot.self, from: windowData),
                   let window = snapshot.windows.first else { continue }
 
+            // The window that shows any terminal or session of the saved one takes them.
             let host = tabs.lazy
-                .filter { !Self.identities(of: $0).isDisjoint(with: open) }
-                .compactMap { Self.openWindow(showing: Self.identities(of: $0)) }
+                .map { Self.identities(of: $0) }
+                .compactMap { Self.openWindow(showing: $0.terminals.union($0.sessions)) }
                 .first
             if let host {
                 add(window.tabs, to: host, ghostty)
@@ -432,36 +433,40 @@ final class TerminalWorkspace: ObservableObject {
 
     /// How many tabs of a saved workspace are open now, and how many aren't.
     static func count(_ data: Data) -> (open: Int, missing: Int)? {
+        count(data, open: openIdentities())
+    }
+
+    static func count(_ data: Data, open: Set<String>) -> (open: Int, missing: Int)? {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let windows = json["windows"] as? [[String: Any]] else { return nil }
-        let open = openIdentities()
         var counts = (open: 0, missing: 0)
         for window in windows {
             for tab in window["tabs"] as? [[String: Any]] ?? [] {
-                if identities(of: tab).isDisjoint(with: open) {
-                    counts.missing += 1
-                } else {
+                if isOpen(tab, among: open) {
                     counts.open += 1
+                } else {
+                    counts.missing += 1
                 }
             }
         }
         return counts
     }
 
-    /// What identifies the terminals of a saved tab: their ids and their agent sessions'
-    /// ids, however the session is saved (`claudeCodeSession`, or `agentSession` with the
+    /// What identifies a saved tab: the ids of its terminals, and of the agent sessions in
+    /// them, however a session is saved (`claudeCodeSession`, or `agentSession` with the
     /// agent's record inside).
-    private static func identities(of tab: [String: Any]) -> Set<String> {
-        var found = Set<String>()
+    private static func identities(of tab: [String: Any]) -> (terminals: Set<String>, sessions: Set<String>) {
+        var terminals = Set<String>()
+        var sessions = Set<String>()
         func sessionIDs(_ node: Any) {
             guard let dictionary = node as? [String: Any] else { return }
-            if let id = dictionary["id"] as? String, dictionary["cwd"] != nil { found.insert(id.lowercased()) }
+            if let id = dictionary["id"] as? String, dictionary["cwd"] != nil { sessions.insert(id.lowercased()) }
             dictionary.values.forEach(sessionIDs)
         }
         func walk(_ node: Any) {
             if let dictionary = node as? [String: Any] {
                 for (key, value) in dictionary {
-                    if key == "uuid", let id = value as? String { found.insert(id.lowercased()) }
+                    if key == "uuid", let id = value as? String { terminals.insert(id.lowercased()) }
                     if key == "claudeCodeSession" || key == "agentSession" { sessionIDs(value) }
                     walk(value)
                 }
@@ -470,7 +475,50 @@ final class TerminalWorkspace: ObservableObject {
             }
         }
         walk(tab["surfaceTree"] ?? [:])
-        return found
+        return (terminals, sessions)
+    }
+
+    /// Whether a saved tab is open, given the identities of everything `open`. A tab saved
+    /// with agent sessions is open when one of them is. Its terminal alone doesn't count:
+    /// a terminal keeps its id across a restore, so one that came back without its session,
+    /// or runs another one now, isn't the tab that was saved, and that session is still
+    /// missing. A tab saved without sessions is open when one of its terminals is.
+    static func isOpen(_ tab: [String: Any], among open: Set<String>) -> Bool {
+        let (terminals, sessions) = identities(of: tab)
+        return !(sessions.isEmpty ? terminals : sessions).isDisjoint(with: open)
+    }
+
+    /// A saved tab with a new id for each of its terminals whose id is `taken` by an open
+    /// one, which happens when the tab is reopened next to the terminal that lost its
+    /// session. Two terminals never share an id.
+    static func withFreshTerminalIDs(_ tab: [String: Any], taken: Set<String>) -> [String: Any] {
+        var fresh: [String: String] = [:]
+        func renamed(_ id: String) -> String {
+            let key = id.lowercased()
+            guard taken.contains(key) else { return id }
+            if let known = fresh[key] { return known }
+            let new = UUID().uuidString
+            fresh[key] = new
+            return new
+        }
+        func walk(_ node: Any) -> Any {
+            if let dictionary = node as? [String: Any] {
+                return dictionary.reduce(into: [String: Any]()) { result, pair in
+                    if pair.key == "uuid", let id = pair.value as? String {
+                        result[pair.key] = renamed(id)
+                    } else {
+                        result[pair.key] = walk(pair.value)
+                    }
+                }
+            } else if let array = node as? [Any] {
+                return array.map(walk)
+            }
+            return node
+        }
+        var tab = tab
+        if let tree = tab["surfaceTree"] { tab["surfaceTree"] = walk(tree) }
+        if let focused = tab["focusedSurface"] as? String { tab["focusedSurface"] = renamed(focused) }
+        return tab
     }
 
     /// The identities of every open tab, read the way they are saved.
@@ -481,7 +529,9 @@ final class TerminalWorkspace: ObservableObject {
         var all = Set<String>()
         for window in windows {
             for tab in window["tabs"] as? [[String: Any]] ?? [] {
-                all.formUnion(identities(of: tab))
+                let (terminals, sessions) = identities(of: tab)
+                all.formUnion(terminals)
+                all.formUnion(sessions)
             }
         }
         return all

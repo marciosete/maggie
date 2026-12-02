@@ -222,11 +222,9 @@ extension Ghostty {
         /// The process whose Codex title metadata this surface last observed.
         private var codexObservedPID: Int?
 
-        /// The agent session this surface was restored with, and until when it is saved
-        /// again in place of the running one. An agent takes a moment to start and
-        /// register, especially with many terminals resuming at once, and a save in between
-        /// mustn't lose the session.
-        private var restoredAgentSession: (session: AgentSession, until: Date)?
+        /// The agent session this surface was restored with, saved again until the agent
+        /// is seen running here (see `RestoredAgentSession`).
+        private var restoredAgentSession = RestoredAgentSession()
 
         // The cached contents of the screen.
         private(set) var cachedScreenContents: CachedValue<String>
@@ -2034,6 +2032,7 @@ extension Ghostty {
                 if let agentSession {
                     config.workingDirectory = agentSession.cwd
                     config.initialInput = agentSession.resumeInput
+                    config.initialInputWaitsForPrompt = true
                     config.environmentVariables = agentSession.resumeEnvironment
                 } else {
                     config.workingDirectory = pwd
@@ -2062,9 +2061,7 @@ extension Ghostty {
                 }
             }
 
-            if let session = state.agentSession {
-                restoredAgentSession = (session, Date().addingTimeInterval(60))
-            }
+            restoredAgentSession = RestoredAgentSession(state.agentSession)
         }
 
         func encode(to encoder: Encoder) throws {
@@ -2081,17 +2078,8 @@ extension Ghostty {
         /// own process group and stays in the foreground while it works. The workspace
         /// also reads it to tell whether a saved tab is open.
         func agentSessionToSave() -> AgentSession? {
-            if let pid = surfaceModel?.foregroundPID,
-               let session = AgentSession.running(pid: pid) {
-                restoredAgentSession = nil
-                return session
-            }
-
-            guard let restored = restoredAgentSession, restored.until > Date() else {
-                restoredAgentSession = nil
-                return nil
-            }
-            return restored.session
+            let running = surfaceModel?.foregroundPID.flatMap { AgentSession.running(pid: $0) }
+            return restoredAgentSession.toSave(running: running)
         }
     }
 }
