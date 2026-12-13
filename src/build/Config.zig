@@ -357,9 +357,10 @@ pub fn init(b: *std.Build, versions: Versions) !Config {
                 app_version.patch,
             });
 
-            if (!std.mem.eql(u8, tag, expected)) {
-                @panic("tagged releases must be in vX.Y.Z format matching build.zig");
-            }
+            // Maggie: releases are tagged with Maggie's own version, which isn't
+            // the one in build.zig, so a checkout of a release builds as a dev
+            // version of Ghostty rather than refusing to build.
+            if (!std.mem.eql(u8, tag, expected)) continue;
 
             break :version .{
                 .major = app_version.major,
