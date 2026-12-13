@@ -129,7 +129,18 @@ final class AgentStart: ObservableObject {
         process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
         process.arguments = arguments
         process.currentDirectoryURL = URL(fileURLWithPath: directory)
-        let output = Pipe()
+        // The output goes to a file, not a pipe. A terminal's shell forked on another
+        // thread while a pipe is open inherits its write end, and reading to the end of
+        // that pipe then waits for the shell to exit: at launch, with sessions restoring
+        // side by side, that hung the main thread before any window showed.
+        let outputURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("maggie-git-\(UUID().uuidString)")
+        guard FileManager.default.createFile(atPath: outputURL.path, contents: nil),
+              let output = try? FileHandle(forWritingTo: outputURL) else { return nil }
+        defer {
+            try? output.close()
+            try? FileManager.default.removeItem(at: outputURL)
+        }
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
         do {
@@ -137,9 +148,9 @@ final class AgentStart: ObservableObject {
         } catch {
             return nil
         }
-        let data = output.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         guard process.terminationStatus == 0,
+              let data = try? Data(contentsOf: outputURL),
               let text = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !text.isEmpty else { return nil }
         return text

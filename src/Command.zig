@@ -216,6 +216,15 @@ fn startPosix(self: *Command, arena: Allocator) !void {
     // ignore it. We don't log because that'll show up in the output.
     if (self.cwd) |cwd| _ = posix.system.chdir(cwd);
 
+    // Maggie: nothing the app has open but the std streams above may reach the
+    // command. This fork can land while another thread of the app has a pipe open
+    // to a helper it is running (git, a version check), and a shell that inherits
+    // the pipe's write end keeps it open for as long as it lives: the app then
+    // waits on the pipe for good, which froze it at launch, with sessions
+    // restoring side by side. Before the rlimits are restored, so the scan
+    // covers the range the app could have used.
+    if (comptime builtin.target.os.tag == .macos) closeInheritedOnExec();
+
     // Restore any rlimits that were set by Ghostty. This might fail but
     // any failures are ignored (its best effort).
     global.rlimits().restore();
@@ -304,6 +313,20 @@ fn startPosix(self: *Command, arena: Allocator) !void {
     // We return a very specific error that can be detected to determine
     // we're in the child.
     return error.ExecFailedInChild;
+}
+
+extern "c" fn getdtablesize() c_int;
+
+/// Marks every descriptor past the std streams close-on-exec. Called in the child,
+/// between fork and exec, so only async-signal-safe calls: the flag is set rather
+/// than the descriptor closed, because the pre-exec callbacks still use some of
+/// them (the pty's).
+fn closeInheritedOnExec() void {
+    const end = getdtablesize();
+    var fd: c_int = 3;
+    while (fd < end) : (fd += 1) {
+        _ = posix.system.fcntl(fd, posix.F.SETFD, @as(c_int, posix.FD_CLOEXEC));
+    }
 }
 
 /// Wrapper for the raw fork syscall. This preserves the error handling from
@@ -1067,6 +1090,51 @@ test "Command: posix child does not inherit fds without CLOEXEC" {
         &script_buf,
         "if [ -e /dev/fd/{d} ]; then echo leaked; else echo closed; fi",
         .{leaky},
+        0,
+    );
+
+    var cmd: Command = .{
+        .path = "/bin/sh",
+        .args = &.{ "/bin/sh", "-c", script },
+        .stdout = stdout,
+        .os_pre_exec = null,
+        .rt_pre_exec = null,
+        .rt_post_fork = null,
+        .rt_pre_exec_info = undefined,
+        .rt_post_fork_info = undefined,
+    };
+
+    try cmd.testingStart();
+    const exit = try cmd.wait(true);
+    try testing.expect(exit == .Exited);
+    try testing.expect(exit.Exited == 0);
+
+    var buf: [64]u8 = undefined;
+    const n = try stdout.readPositionalAll(testing.io, &buf, 0);
+    try testing.expectEqualStrings("closed\n", buf[0..n]);
+}
+
+// Maggie: the macOS counterpart of the test above (see closeInheritedOnExec).
+test "Command: macOS child does not inherit a pipe open in the app" {
+    if (comptime builtin.target.os.tag != .macos) return error.SkipZigTest;
+
+    var td = try TempDir.init();
+    defer td.deinit();
+    var stdout = try createTestStdout(testing.io, td.dir);
+    defer stdout.close(testing.io);
+
+    // A pipe as Foundation opens one for a helper's output: without CLOEXEC.
+    var fds: [2]posix.fd_t = undefined;
+    try testing.expectEqual(posix.E.SUCCESS, posix.errno(posix.system.pipe(&fds)));
+    defer for (fds) |fd| {
+        _ = posix.system.close(fd);
+    };
+
+    var script_buf: [128]u8 = undefined;
+    const script = try std.fmt.bufPrintSentinel(
+        &script_buf,
+        "if [ -e /dev/fd/{d} ]; then echo leaked; else echo closed; fi",
+        .{fds[1]},
         0,
     );
 
