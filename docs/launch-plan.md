@@ -11,6 +11,10 @@ Written 8 November 2026. Closes every gap found in the 7 November readiness audi
 - **Force-multiplier skill:** no separate repository (see M2). The README carries a one-liner that installs it from this repository without Maggie.
 - **Still open:** `free-code` (private, archived, or left); the launch date.
 
+## Decision, 13 December
+
+- **Maggie Mobile is free and open source**, MIT like the rest, and its source is in this repository under `mobile/`. This replaces "paid companion app, not open source" everywhere below. Sponsorship and donations are what fund the project.
+
 ## Decisions, 9 November
 
 - **LinkedIn only, for now.** The launch is the LinkedIn post with the film. Show HN, Reddit, X, the Launch FAQ and the site's FAQ section are deferred; nothing written for them is lost (the drafts are in the private repository, `marketing/launch/README.md`).

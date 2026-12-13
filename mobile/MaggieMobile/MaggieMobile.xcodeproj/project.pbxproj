@@ -1,0 +1,520 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4D4D00000000000000000101 /* MaggieRemote in Frameworks */ = {isa = PBXBuildFile; productRef = 4D4D00000000000000000201 /* MaggieRemote */; };
+		4D4D00000000000000000102 /* GhosttyVt in Frameworks */ = {isa = PBXBuildFile; productRef = 4D4D00000000000000000202 /* GhosttyVt */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4D4D00000000000000000301 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D4D00000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D4D00000000000000000401;
+			remoteInfo = MaggieMobile;
+		};
+		4D4D00000000000000000302 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D4D00000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4D4D00000000000000000401;
+			remoteInfo = MaggieMobile;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		4D4D00000000000000000501 /* Maggie.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Maggie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D4D00000000000000000502 /* MaggieMobileTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MaggieMobileTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D4D00000000000000000503 /* MaggieMobileUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MaggieMobileUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		4D4D00000000000000000601 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				MaggieMobile.entitlements,
+			);
+			target = 4D4D00000000000000000401 /* MaggieMobile */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4D4D00000000000000000701 /* MaggieMobile */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (4D4D00000000000000000601 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = MaggieMobile; sourceTree = "<group>"; };
+		4D4D00000000000000000702 /* MaggieMobileTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = MaggieMobileTests; sourceTree = "<group>"; };
+		4D4D00000000000000000703 /* MaggieMobileUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = MaggieMobileUITests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4D4D00000000000000000801 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D4D00000000000000000101 /* MaggieRemote in Frameworks */,
+				4D4D00000000000000000102 /* GhosttyVt in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4D00000000000000000802 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4D00000000000000000803 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4D4D00000000000000000901 = {
+			isa = PBXGroup;
+			children = (
+				4D4D00000000000000000701 /* MaggieMobile */,
+				4D4D00000000000000000702 /* MaggieMobileTests */,
+				4D4D00000000000000000703 /* MaggieMobileUITests */,
+				4D4D00000000000000000902 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4D4D00000000000000000902 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4D4D00000000000000000501 /* Maggie.app */,
+				4D4D00000000000000000502 /* MaggieMobileTests.xctest */,
+				4D4D00000000000000000503 /* MaggieMobileUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4D4D00000000000000000401 /* MaggieMobile */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D4D00000000000000000B01 /* Build configuration list for PBXNativeTarget "MaggieMobile" */;
+			buildPhases = (
+				4D4D00000000000000000A01 /* Sources */,
+				4D4D00000000000000000801 /* Frameworks */,
+				4D4D00000000000000000A02 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4D4D00000000000000000701 /* MaggieMobile */,
+			);
+			name = MaggieMobile;
+			packageProductDependencies = (
+				4D4D00000000000000000201 /* MaggieRemote */,
+				4D4D00000000000000000202 /* GhosttyVt */,
+			);
+			productName = MaggieMobile;
+			productReference = 4D4D00000000000000000501 /* Maggie.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4D4D00000000000000000402 /* MaggieMobileTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D4D00000000000000000B02 /* Build configuration list for PBXNativeTarget "MaggieMobileTests" */;
+			buildPhases = (
+				4D4D00000000000000000A03 /* Sources */,
+				4D4D00000000000000000802 /* Frameworks */,
+				4D4D00000000000000000A04 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4D4D00000000000000000C01 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4D4D00000000000000000702 /* MaggieMobileTests */,
+			);
+			name = MaggieMobileTests;
+			packageProductDependencies = (
+			);
+			productName = MaggieMobileTests;
+			productReference = 4D4D00000000000000000502 /* MaggieMobileTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4D4D00000000000000000403 /* MaggieMobileUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D4D00000000000000000B04 /* Build configuration list for PBXNativeTarget "MaggieMobileUITests" */;
+			buildPhases = (
+				4D4D00000000000000000A05 /* Sources */,
+				4D4D00000000000000000803 /* Frameworks */,
+				4D4D00000000000000000A06 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4D4D00000000000000000C02 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4D4D00000000000000000703 /* MaggieMobileUITests */,
+			);
+			name = MaggieMobileUITests;
+			packageProductDependencies = (
+			);
+			productName = MaggieMobileUITests;
+			productReference = 4D4D00000000000000000503 /* MaggieMobileUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4D4D00000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					4D4D00000000000000000401 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					4D4D00000000000000000402 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 4D4D00000000000000000401;
+					};
+					4D4D00000000000000000403 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 4D4D00000000000000000401;
+					};
+				};
+			};
+			buildConfigurationList = 4D4D00000000000000000B03 /* Build configuration list for PBXProject "MaggieMobile" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 4D4D00000000000000000901;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4D4D00000000000000000D01 /* XCLocalSwiftPackageReference "../MaggieRemote" */,
+				4D4D00000000000000000D02 /* XCLocalSwiftPackageReference "../GhosttyVt" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4D4D00000000000000000902 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4D4D00000000000000000401 /* MaggieMobile */,
+				4D4D00000000000000000402 /* MaggieMobileTests */,
+				4D4D00000000000000000403 /* MaggieMobileUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4D4D00000000000000000A02 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4D00000000000000000A04 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4D00000000000000000A06 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4D4D00000000000000000A01 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4D00000000000000000A03 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D4D00000000000000000A05 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4D4D00000000000000000C01 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4D4D00000000000000000401 /* MaggieMobile */;
+			targetProxy = 4D4D00000000000000000301 /* PBXContainerItemProxy */;
+		};
+		4D4D00000000000000000C02 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4D4D00000000000000000401 /* MaggieMobile */;
+			targetProxy = 4D4D00000000000000000302 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4D4D00000000000000000E01 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4D4D00000000000000000E02 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		4D4D00000000000000000E03 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 13;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = MaggieMobile/MaggieMobile.entitlements;
+				INFOPLIST_FILE = MaggieMobile/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Maggie;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Maggie scans the pairing QR code your Mac shows.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Maggie connects to Maggie on your Mac.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marciosete.maggie.mobile;
+				PRODUCT_NAME = Maggie;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4D4D00000000000000000E04 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 13;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = MaggieMobile/MaggieMobile.entitlements;
+				INFOPLIST_FILE = MaggieMobile/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Maggie;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Maggie scans the pairing QR code your Mac shows.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Maggie connects to Maggie on your Mac.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marciosete.maggie.mobile;
+				PRODUCT_NAME = Maggie;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		4D4D00000000000000000E05 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 13;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marciosete.maggie.mobile.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Maggie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Maggie";
+			};
+			name = Debug;
+		};
+		4D4D00000000000000000E06 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 13;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marciosete.maggie.mobile.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Maggie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Maggie";
+			};
+			name = Release;
+		};
+		4D4D00000000000000000E07 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 13;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marciosete.maggie.mobile.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MaggieMobile;
+			};
+			name = Debug;
+		};
+		4D4D00000000000000000E08 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 13;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marciosete.maggie.mobile.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MaggieMobile;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4D4D00000000000000000B01 /* Build configuration list for PBXNativeTarget "MaggieMobile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D4D00000000000000000E03 /* Debug */,
+				4D4D00000000000000000E04 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D4D00000000000000000B02 /* Build configuration list for PBXNativeTarget "MaggieMobileTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D4D00000000000000000E05 /* Debug */,
+				4D4D00000000000000000E06 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D4D00000000000000000B03 /* Build configuration list for PBXProject "MaggieMobile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D4D00000000000000000E01 /* Debug */,
+				4D4D00000000000000000E02 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D4D00000000000000000B04 /* Build configuration list for PBXNativeTarget "MaggieMobileUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D4D00000000000000000E07 /* Debug */,
+				4D4D00000000000000000E08 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		4D4D00000000000000000D01 /* XCLocalSwiftPackageReference "../MaggieRemote" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../MaggieRemote;
+		};
+		4D4D00000000000000000D02 /* XCLocalSwiftPackageReference "../GhosttyVt" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../GhosttyVt;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4D4D00000000000000000201 /* MaggieRemote */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4D4D00000000000000000D01 /* XCLocalSwiftPackageReference "../MaggieRemote" */;
+			productName = MaggieRemote;
+		};
+		4D4D00000000000000000202 /* GhosttyVt */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4D4D00000000000000000D02 /* XCLocalSwiftPackageReference "../GhosttyVt" */;
+			productName = GhosttyVt;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 4D4D00000000000000000001 /* Project object */;
+}

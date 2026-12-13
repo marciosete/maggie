@@ -32,3 +32,11 @@ glad.zip
 vgcore.*
 
 /sprite_face_test*
+
+# Maggie Mobile
+/mobile/**/.build/
+/mobile/**/.swiftpm/
+/mobile/**/build/
+/mobile/**/xcuserdata/
+*.xcarchive
+*.p8

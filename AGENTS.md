@@ -20,6 +20,8 @@ not this file.
   `Ghostty` scheme and skips `GhosttyUITests`, which need permissions a shell
   doesn't have). Everything Maggie added under `macos/Sources/Features` has tests
   in `macos/Tests`; a change in behaviour comes with a change in tests.
+- **Test (Maggie Mobile):** `mobile/scripts/build.sh test` (an iPad and an iPhone
+  simulator; CI doesn't run it).
 - **Format (Zig):** `zig fmt .`
 - **Format and lint (Swift):** `swiftlint lint --strict --fix` in `macos/`
 - **Format (other):** `prettier -w .`
@@ -43,6 +45,8 @@ not this file.
     and the sidebar, workspace and source control under `macos/Sources/Features/Terminal`
   - Maggie's tests: `macos/Tests`
   - The Claude Code plugin Maggie gives every session it starts: `macos/ClaudePlugin`
+- iPhone and iPad app, Maggie Mobile: `mobile/MaggieMobile`, with the protocol it shares
+  with the Mac in `mobile/MaggieRemote`. See `mobile/README.md`.
 - Fork tooling (icon, DMG, install, signing, release helpers): `fork/`
 - GTK (Linux and FreeBSD) app: `src/apprt/gtk`, unchanged upstream code, not built or
   tested here.

@@ -12,7 +12,7 @@
     <br />
     <a href="#what-it-does">What it does</a>
     ·
-    <a href="#what-is-open-and-what-is-not">What is open</a>
+    <a href="#all-of-it-is-open">What is open</a>
     ·
     <a href="#install">Install</a>
     ·
@@ -141,8 +141,8 @@ session's terminal drawn by Ghostty's own engine, and takes the session actions
 the sidebar takes. When a session needs you, the phone lights up: a push
 notification sent from your Mac straight to Apple's push service with an APNs
 key you create, held while the Mac is in use. The Mac side ships now, under
-**Settings › Mobile**. **The iPhone and iPad app is coming, and it is a paid
-companion app, not open source**; see [what is open and what is not](#what-is-open-and-what-is-not).
+**Settings › Mobile**. The iPhone and iPad app is free and open source too. It
+isn't on the App Store yet; until it is, build it from [`mobile/`](mobile/README.md).
 
 **A workspace that comes back.** Quit and reopen, and every window, tab, split
 and agent session is restored where it was, resumed with `claude --resume` or
@@ -190,17 +190,16 @@ Then, in any repository, ask Claude Code for the force multiplier.
 Everything Ghostty does still works, and Maggie reads your existing
 `~/.config/ghostty/config`.
 
-## What is open and what is not
+## All of it is open
 
-The Mac app, everything in this repository, is MIT licensed and stays that way.
-It needs nothing paid to work fully: sessions, worktrees, the sidebar, the
-board, source control, usage, the voice (with your own OpenAI key), the phone
-side of pairing, and updates for as long as the project lives.
+The Mac app and Maggie Mobile, the iPhone and iPad companion, are both in this
+repository, free and MIT licensed. No feature is held back for a paid version:
+sessions, worktrees, the sidebar, the board, source control, usage, the voice
+(with your own OpenAI key), the phone, and updates for as long as the project
+lives. Sponsorship and donations are what fund it.
 
-Maggie Mobile, the iPhone and iPad companion, is a paid app and is not open
-source; it is how the project is funded alongside sponsorship. The protocol the
-two halves speak is in this repository (`mobile/MaggieRemote`), so anyone can
-see what crosses the wire and write their own client.
+The protocol the two halves speak is in `mobile/MaggieRemote`, so anyone can see
+what crosses the wire and write their own client.
 
 There is no account system, no analytics and no crash reporting in either half,
 and there is no plan to add them.

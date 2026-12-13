@@ -12,8 +12,9 @@
 
 ## Maggie Mobile
 
-Maggie serves its sessions to the Maggie Mobile app for iPhone and iPad. The Mac side
-and the protocol are here; the app itself is in a separate, private repository.
+Maggie serves its sessions to the Maggie Mobile app for iPhone and iPad. All of it is
+in this repository: the Mac side under `macos/`, the app and the protocol under
+`mobile/` (see `mobile/README.md`).
 
 - `mobile/MaggieRemote/`: the protocol package, shared by the Mac and the app. The
   Mac app compiles its sources directly (a synchronized folder in the Xcode project),
