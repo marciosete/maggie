@@ -217,6 +217,92 @@ final class MacEndToEndUITests: XCTestCase {
         attach("hung up", app)
     }
 
+    /// Walks through pairing, the folder browser, a new session and a first exchange with
+    /// the agent at a pace a viewer can follow, for a demo recording (`simctl io
+    /// recordVideo` alongside). Needs TEST_RUNNER_MAGGIE_DEMO=1, TEST_RUNNER_MAGGIE_PAIRING_LINK
+    /// and an unpaired simulator; TEST_RUNNER_MAGGIE_FOLDER is a path under the Mac's home,
+    /// such as Demo/maggie-demo, browsed one folder at a time.
+    func testDemoVideoWalkthrough() throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["MAGGIE_DEMO"] == "1", let link = environment["MAGGIE_PAIRING_LINK"], let url = URL(string: link),
+              let folder = environment["MAGGIE_FOLDER"] else {
+            throw XCTSkip("Set TEST_RUNNER_MAGGIE_DEMO=1, TEST_RUNNER_MAGGIE_PAIRING_LINK and TEST_RUNNER_MAGGIE_FOLDER.")
+        }
+        let beat = 2.5
+
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["Pair a Mac"].waitForExistence(timeout: 10), "the simulator is already paired")
+        pause(beat * 2, app)
+
+        // As scanning the QR code would (the link opens its own sheet, so "Pair a Mac"
+        // stays untapped): the Mac's details show, then Pair.
+        app.open(url)
+        let pair = app.buttons["pair"]
+        XCTAssertTrue(pair.waitForExistence(timeout: 10))
+        pause(beat, app)
+        pair.tap()
+        let state = app.staticTexts["connection-state"]
+        XCTAssertTrue(state.waitForExistence(timeout: 20))
+        expectation(for: NSPredicate(format: "label BEGINSWITH 'Connected to'"), evaluatedWith: state)
+        waitForExpectations(timeout: 20)
+        pause(beat, app)
+
+        // New Session, browsing to the folder.
+        app.buttons["new-session"].firstMatch.tap()
+        pause(beat, app)
+        app.buttons["browse-folders"].firstMatch.tap()
+        for name in folder.split(separator: "/") {
+            let entry = app.buttons["browse-\(name)"].firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 10), "no folder named \(name)")
+            pause(beat, app)
+            entry.tap()
+        }
+        let start = app.buttons["start-here"].firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        pause(beat, app)
+        start.tap()
+        XCTAssertTrue(app.buttons["Close Session"].waitForExistence(timeout: 20), "the new session didn't open")
+        let terminal = app.descendants(matching: .any)["terminal-view"].firstMatch
+        XCTAssertTrue(terminal.waitForExistence(timeout: 10))
+
+        // The agent starts on the Mac; answer its folder-trust question if it asks one.
+        pause(10, app)
+        terminal.tap()
+        let enter = app.buttons["Return"].firstMatch
+        XCTAssertTrue(enter.waitForExistence(timeout: 10), "no accessory bar; is the hardware keyboard on?")
+        if (terminal.value as? String ?? "").localizedCaseInsensitiveContains("trust") {
+            pause(beat, app)
+            enter.tap()
+            pause(8, app)
+        }
+
+        // A first message, typed on the on-screen keyboard.
+        for character in environment["MAGGIE_DEMO_MESSAGE"] ?? "hi" {
+            if character == " " { app.keys["space"].tap() } else { app.keys[String(character)].tap() }
+            Thread.sleep(forTimeInterval: 0.15)
+        }
+        pause(beat, app)
+        enter.tap()
+        pause(environment["MAGGIE_HOLD"].flatMap(Double.init) ?? 20, app)
+        attach("demo end", app)
+    }
+
+
+    /// Sleeps `seconds`, and with TEST_RUNNER_MAGGIE_CLOCK_SHOTS=1 attaches a screenshot about
+    /// every second, named with the wall clock, so a recording's timeline can be checked.
+    private func pause(_ seconds: Double, _ app: XCUIApplication) {
+        guard ProcessInfo.processInfo.environment["MAGGIE_CLOCK_SHOTS"] == "1" else {
+            Thread.sleep(forTimeInterval: seconds)
+            return
+        }
+        let until = Date().addingTimeInterval(seconds)
+        while Date() < until {
+            attach(String(format: "clock %.3f", Date().timeIntervalSince1970), app)
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+    }
+
     /// Launches the app and waits until it is connected, pairing first with `link` if
     /// this simulator isn't paired. (Typing the link on the simulator's keyboard can drop
     /// characters, so it is opened as tapping it would.)

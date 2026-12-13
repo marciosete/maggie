@@ -4,7 +4,8 @@ import SwiftUI
 /// The Mac's session board: its columns side by side, cards in each, moved with a
 /// card's menu. With a window shown in the sidebar, it is that window's board. Like the
 /// Mac's, it shows the work items, the sessions, or both together, starting with the
-/// view the Mac shows.
+/// view the Mac shows. A column folds to a strip with its name down it, so the ones
+/// being worked in have the room; tapping the strip opens it again.
 struct BoardView: View {
     @EnvironmentObject private var client: RemoteClient
     @EnvironmentObject private var hosts: HostStore
@@ -14,6 +15,20 @@ struct BoardView: View {
     /// The view picked here; none follows the Mac's.
     @State private var picked: BoardMode?
 
+    /// The columns folded on this device, kept here rather than followed from the Mac:
+    /// a phone has room for fewer open columns than a Mac does.
+    @AppStorage(CollapsedColumns.key) private var collapsedText = ""
+
+    private var collapsed: Set<String> {
+        CollapsedColumns.parse(collapsedText)
+    }
+
+    private func toggleCollapsed(_ id: String) {
+        var set = collapsed
+        if set.contains(id) { set.remove(id) } else { set.insert(id) }
+        withAnimation(.easeInOut(duration: 0.18)) { collapsedText = CollapsedColumns.text(set) }
+    }
+
     private var window: SidebarWindow? {
         client.sidebar?.shownWindow(hosts.windowID)
     }
@@ -22,32 +37,32 @@ struct BoardView: View {
         picked ?? client.board?.mode ?? .together
     }
 
-    /// Columns share the width down to this; past it the board scrolls sideways.
-    private static let narrowestColumn: CGFloat = 280
-    private static let spacing: CGFloat = 12
-
     var body: some View {
         NavigationStack {
             Group {
                 if let board = client.board {
                     GeometryReader { geometry in
-                        let count = CGFloat(max(1, board.columns.count))
-                        let shared = (geometry.size.width - 2 * Self.spacing - (count - 1) * Self.spacing) / count
-                        let width = max(Self.narrowestColumn, shared)
+                        let folded = board.columns.filter { collapsed.contains($0.id) }.count
+                        let layout = BoardLayout(
+                            boardWidth: geometry.size.width, columns: board.columns.count, collapsed: folded)
                         ScrollView(.horizontal) {
-                            HStack(alignment: .top, spacing: Self.spacing) {
+                            HStack(alignment: .top, spacing: BoardLayout.spacing) {
                                 ForEach(board.columns) { column in
-                                    BoardColumnView(column: column, board: board, mode: mode, open: { id in
-                                        open(id)
-                                        dismiss()
-                                    })
-                                    .frame(width: width)
+                                    let isCollapsed = collapsed.contains(column.id)
+                                    BoardColumnView(
+                                        column: column, board: board, mode: mode, isCollapsed: isCollapsed,
+                                        toggleCollapsed: { toggleCollapsed(column.id) },
+                                        open: { id in
+                                            open(id)
+                                            dismiss()
+                                        })
+                                        .frame(width: isCollapsed ? BoardLayout.collapsedColumn : layout.openWidth)
                                 }
                             }
-                            .padding(Self.spacing)
+                            .padding(BoardLayout.spacing)
                             .frame(minHeight: geometry.size.height, alignment: .top)
                         }
-                        .scrollDisabled(width == shared)
+                        .scrollDisabled(!layout.scrolls)
                     }
                 } else {
                     ProgressView("Loading the board…")
@@ -74,26 +89,140 @@ struct BoardView: View {
     }
 }
 
+/// How the board's columns share its width: the open ones share what the collapsed
+/// strips leave, down to the narrowest, past which the board scrolls sideways.
+struct BoardLayout: Equatable {
+    static let narrowestColumn: CGFloat = 280
+    static let collapsedColumn: CGFloat = 44
+    static let spacing: CGFloat = 12
+
+    var openWidth: CGFloat
+    var scrolls: Bool
+
+    init(boardWidth: CGFloat, columns: Int, collapsed: Int) {
+        let columns = max(0, columns)
+        let collapsed = min(max(0, collapsed), columns)
+        let open = columns - collapsed
+        let room = boardWidth - 2 * Self.spacing - CGFloat(max(0, columns - 1)) * Self.spacing
+            - CGFloat(collapsed) * Self.collapsedColumn
+        if open > 0 {
+            let shared = room / CGFloat(open)
+            openWidth = max(Self.narrowestColumn, shared)
+            scrolls = shared < Self.narrowestColumn
+        } else {
+            openWidth = Self.narrowestColumn
+            scrolls = room < 0
+        }
+    }
+}
+
+/// The folded columns as this device keeps them: their ids, one a line.
+enum CollapsedColumns {
+    static let key = "BoardCollapsedColumns"
+
+    static func parse(_ text: String) -> Set<String> {
+        Set(text.split(separator: "\n").map(String.init).filter { !$0.isEmpty })
+    }
+
+    static func text(_ columns: Set<String>) -> String {
+        columns.sorted().joined(separator: "\n")
+    }
+}
+
 /// One column of the board: its work items, then its sessions, scrolling on their own.
-/// A card dragged from another column and dropped here moves to this one.
+/// A card dragged from another column and dropped here moves to this one. Collapsed, it
+/// is a strip with the column's icon, how many cards it holds and its name read
+/// downwards; a drop still lands in it.
 struct BoardColumnView: View {
     @EnvironmentObject private var client: RemoteClient
     let column: BoardColumn
     let board: BoardSnapshot
     let mode: BoardMode
+    var isCollapsed = false
+    var toggleCollapsed: () -> Void = {}
     var open: (String) -> Void
     @State private var targeted = false
+
+    private var color: Color {
+        column.color?.color ?? .primary
+    }
 
     var body: some View {
         let items = board.items(in: column.id, mode: mode)
         let sessions = board.sessions(in: column.id, mode: mode)
+        let count = items.count + sessions.count
+        Group {
+            if isCollapsed {
+                collapsed(count: count)
+            } else {
+                open(items: items, sessions: sessions, count: count)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(.quaternary.opacity(targeted ? 0.9 : 0.5), in: RoundedRectangle(cornerRadius: 12))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(column.color?.color ?? .accentColor, lineWidth: targeted ? 2 : 0)
+        }
+        .dropDestination(for: String.self) { payloads, _ in
+            let moves = payloads.compactMap(BoardDrag.init(payload:)).filter { $0.column != column.id }
+            moves.forEach { client.moveCard(MoveCard(kind: $0.kind, id: $0.id, column: column.id)) }
+            return !moves.isEmpty
+        } isTargeted: { targeted = $0 }
+        .accessibilityIdentifier("board-column-\(column.id)")
+    }
+
+    private func collapsed(count: Int) -> some View {
+        Button(action: toggleCollapsed) {
+            VStack(spacing: 10) {
+                Image(systemName: column.icon)
+                    .font(.headline)
+                    .foregroundStyle(color)
+                Text("\(count)")
+                    .font(.caption.weight(.medium))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(.primary.opacity(0.1)))
+                VerticalText(column.label)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(column.label), collapsed, \(count) card\(count == 1 ? "" : "s")")
+        .accessibilityHint("Expands the column")
+        .accessibilityIdentifier("board-column-\(column.id)-expand")
+    }
+
+    private func open(items: [BoardCard], sessions: [BoardCard], count: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(column.label, systemImage: column.icon)
-                .font(.headline)
-                .foregroundStyle(column.color?.color ?? .primary)
-            Text("\(items.count + sessions.count) card\(items.count + sessions.count == 1 ? "" : "s")")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(column.label, systemImage: column.icon)
+                        .font(.headline)
+                        .foregroundStyle(color)
+                    Text("\(count) card\(count == 1 ? "" : "s")")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Button(action: toggleCollapsed) {
+                    Image(systemName: "arrow.right.and.line.vertical.and.arrow.left")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Collapse \(column.label)")
+                .accessibilityIdentifier("board-column-\(column.id)-collapse")
+            }
             ScrollView(.vertical) {
                 VStack(spacing: 8) {
                     ForEach(items) { item in
@@ -122,19 +251,42 @@ struct BoardColumnView: View {
             }
             .scrollIndicators(.hidden)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(10)
-        .background(.quaternary.opacity(targeted ? 0.9 : 0.5), in: RoundedRectangle(cornerRadius: 12))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(column.color?.color ?? .accentColor, lineWidth: targeted ? 2 : 0)
+    }
+}
+
+/// Text read downwards, as a collapsed column's name: it takes as much height as the
+/// text is wide, and as much width as it is tall.
+struct VerticalText: View {
+    let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Turned {
+            Text(text)
+                .lineLimit(1)
+                .fixedSize()
+                .rotationEffect(.degrees(90))
         }
-        .dropDestination(for: String.self) { payloads, _ in
-            let moves = payloads.compactMap(BoardDrag.init(payload:)).filter { $0.column != column.id }
-            moves.forEach { client.moveCard(MoveCard(kind: $0.kind, id: $0.id, column: column.id)) }
-            return !moves.isEmpty
-        } isTargeted: { targeted = $0 }
-        .accessibilityIdentifier("board-column-\(column.id)")
+    }
+
+    /// Lays its one child out with its width and height swapped, so a child turned a
+    /// quarter by `rotationEffect`, which doesn't change its layout, fits where it shows.
+    private struct Turned: Layout {
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            guard let child = subviews.first else { return .zero }
+            let size = child.sizeThatFits(ProposedViewSize(width: proposal.height, height: proposal.width))
+            return CGSize(width: size.height, height: size.width)
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            guard let child = subviews.first else { return }
+            let size = child.sizeThatFits(ProposedViewSize(width: proposal.height, height: proposal.width))
+            child.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: ProposedViewSize(size))
+        }
     }
 }
 

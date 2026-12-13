@@ -31,6 +31,36 @@ struct ParityTests {
         #expect(BoardDrag(payload: "maggie-card\nnope\ntodo\nw-1") == nil)
     }
 
+    /// Open columns share what the folded strips leave; the board scrolls once they
+    /// would be narrower than the narrowest column.
+    @Test func openColumnsShareWhatCollapsedOnesLeave() {
+        let wide = BoardLayout(boardWidth: 1200, columns: 4, collapsed: 0)
+        // 1200 less the edges (24) and the three gaps (36), shared by four.
+        #expect(wide.openWidth == 285)
+        #expect(!wide.scrolls)
+
+        let phone = BoardLayout(boardWidth: 390, columns: 4, collapsed: 0)
+        #expect(phone.openWidth == BoardLayout.narrowestColumn)
+        #expect(phone.scrolls)
+
+        // Three folded: the one open column has the rest, and the board fits again.
+        let folded = BoardLayout(boardWidth: 500, columns: 4, collapsed: 3)
+        // 500 less the edges, the gaps and three strips of 44.
+        #expect(folded.openWidth == 308)
+        #expect(!folded.scrolls)
+
+        let all = BoardLayout(boardWidth: 390, columns: 4, collapsed: 4)
+        #expect(!all.scrolls)
+        #expect(BoardLayout(boardWidth: 100, columns: 4, collapsed: 4).scrolls)
+    }
+
+    @Test func collapsedColumnsAreKeptALineEach() {
+        #expect(CollapsedColumns.parse("") == [])
+        #expect(CollapsedColumns.parse("todo\ndone") == ["todo", "done"])
+        #expect(CollapsedColumns.text(["done", "todo"]) == "done\ntodo")
+        #expect(CollapsedColumns.parse(CollapsedColumns.text(["in-review"])) == ["in-review"])
+    }
+
     @Test func usageFiguresReadShort() {
         #expect(UsageFormat.tokens(950) == "950")
         #expect(UsageFormat.tokens(12_300) == "12.3K")
