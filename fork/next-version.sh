@@ -28,10 +28,17 @@ while [ $# -gt 0 ]; do
 done
 
 previous="$(git describe --tags --match 'v[0-9]*.[0-9]*.[0-9]*' --abbrev=0 2>/dev/null || true)"
-range="${previous:+$previous..}HEAD"
+range=("${previous:+$previous..}HEAD")
+
+# Ghostty's commits, brought in by a merge of upstream, aren't Maggie's: they decide
+# no version and fill no notes.
+while IFS= read -r parent; do
+    [ -n "$parent" ] && range+=("^$parent")
+done < <(git log --merges --format='%P %s' "${range[0]}" |
+    sed -nE "s/^[0-9a-f]+ ([0-9a-f]+) .*upstream\/main.*/\1/p")
 
 # One line per commit: hash, subject. Merges are skipped, as semantic-release does.
-commits="$(git log --no-merges --format='%h %s' "$range")"
+commits="$(git log --no-merges --format='%h %s' "${range[@]}")"
 
 scope='(\([^)]+\))?'
 breaking_subject="^[a-z]+$scope!: "
@@ -53,7 +60,7 @@ while IFS= read -r line; do
         fixes+=("$hash $subject")
     fi
 done <<<"$commits"
-if git log --no-merges --format=%B "$range" | grep -q '^BREAKING CHANGE:'; then
+if git log --no-merges --format=%B "${range[@]}" | grep -q '^BREAKING CHANGE:'; then
     breaking=1
 fi
 
