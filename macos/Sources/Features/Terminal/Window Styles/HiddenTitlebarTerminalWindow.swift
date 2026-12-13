@@ -2,7 +2,7 @@ import AppKit
 
 class HiddenTitlebarTerminalWindow: TerminalWindow {
     // No titlebar, we don't support accessories.
-    override var supportsUpdateAccessory: Bool { false }
+    override var supportsPillAccessory: Bool { false }
 
     // Tabs are disallowed with a hidden titlebar.
     override var supportsTabSidebar: Bool { false }

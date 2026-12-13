@@ -39,5 +39,8 @@ GHOSTTY_VT_1.0 {
         *;
 };
 
-/* Functions added during 1.1 are listed here. */
-GHOSTTY_VT_1.1 { } GHOSTTY_VT_1.0;
+GHOSTTY_VT_1.1 {
+    global:
+        ghostty_key_event_get_win32;
+        ghostty_key_event_set_win32;
+} GHOSTTY_VT_1.0;

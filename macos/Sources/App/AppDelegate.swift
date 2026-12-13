@@ -174,6 +174,9 @@ class AppDelegate: NSObject,
     /// Holds Maggie closed until an update the feed marks critical is installed.
     private(set) lazy var mandatoryUpdate = MandatoryUpdate(controller: updateController)
 
+    /// The pill shown in terminal windows for updates and other prompts.
+    @MainActor lazy private(set) var pillCenter = PillCenter()
+
     /// The elapsed time since the process was started
     var timeSinceLaunch: TimeInterval {
         return ProcessInfo.processInfo.systemUptime - applicationLaunchTime
@@ -201,6 +204,9 @@ class AppDelegate: NSObject,
         super.init()
 
         ghostty.delegate = self
+        MainActor.assumeIsolated {
+            pillCenter.bind(.update, to: updateViewModel.$pill)
+        }
     }
 
     // MARK: - NSApplicationDelegate
@@ -304,6 +310,10 @@ class AppDelegate: NSObject,
                 menu.insertItem(docs, at: menu.index(of: help) + 1)
             }
         }
+
+        #if DEBUG
+        // PillDebugMenu.install(pillCenter: pillCenter, updateViewModel: updateViewModel)
+        #endif
 
         // Register our service provider. This must happen after everything is initialized.
         NSApp.servicesProvider = ServiceProvider()
@@ -1123,7 +1133,6 @@ class AppDelegate: NSObject,
 
     @IBAction func checkForUpdates(_ sender: Any?) {
         updateController.checkForUpdates()
-        // UpdateSimulator.happyPath.simulate(with: updateViewModel)
     }
 
     @IBAction func newWindow(_ sender: Any?) {

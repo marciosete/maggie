@@ -49,6 +49,10 @@ holds prebuilt files for app developers:
 - `ghostty-vt-VERSION.wasm` and `ghostty-vt-VERSION-small.wasm`: the
   WebAssembly module, built with `ReleaseFast` and `ReleaseSmall`. See
   [WebAssembly](#webassembly).
+- `ghostty-vt-VERSION-x86_64-windows-gnu.zip` and
+  `ghostty-vt-VERSION-aarch64-windows-gnu.zip`: the Windows install tree
+  described in [Installed Files](#installed-files), built with
+  `ReleaseFast`.
 - `libghostty-vt-VERSION-docs.zip`: the C API reference as HTML. The HTML
   reference for each release is also at <https://lib.ghostty.org/vt/X.Y.Z/>.
 
@@ -167,15 +171,20 @@ ZIG_GLOBAL_CACHE_DIR=/tmp/offline-cache \
 ```
 
 Then build as in step 2, with `--system /tmp/offline-cache/p` instead.
+From a Git checkout, also add `-Demit-lib-vt`, since a checkout has no
+`LIB_VERSION` file. Without it, `zig build` builds the Ghostty app, which
+needs packages that aren't in the `--system` directory, and the build
+fails.
 
 > [!IMPORTANT]
 >
 > `ZIG_GLOBAL_CACHE_DIR` in the build step must be a new, empty directory,
-> not `~/.cache/zig` or the one the fetch step filled. With Zig 0.17, a
-> cache that holds an archive of a package can crash the build with
-> "reached unreachable code" instead of a useful error. An empty cache also
-> proves that the build used only the packages in the `--system`
-> directory.
+> not `~/.cache/zig` or the one the fetch step filled. Leaving it unset
+> means `~/.cache/zig`. With Zig 0.17, `--system` crashes with "reached
+> unreachable code" when the global cache holds an archive of an optional
+> package that libghostty-vt doesn't use. Building the Ghostty app leaves
+> such archives in `~/.cache/zig`. An empty cache also proves that the
+> build used only the packages in the `--system` directory.
 
 ## Installed Files
 
@@ -200,6 +209,8 @@ its debug information `ghostty-vt.pdb` are installed to `bin/` instead,
 and `lib/` holds the import library `ghostty-vt.lib` and the static
 library `ghostty-vt-static.lib`. The DLL and import library names carry no
 major version, so side-by-side installs are not supported on Windows.
+Each release publishes this tree as a zip for x86_64 and aarch64, with
+`LICENSE` and a `README.md` at its root.
 
 Most distributions split these into a runtime package with the versioned
 shared library and its SONAME symlink, and a development package with
@@ -223,7 +234,9 @@ particularly relevant to package maintainers:
 
 - `--system`: The directory that holds the Zig packages, such as the
   unpacked dependency tarball. This disables any package fetching from
-  the internet.
+  the internet. Always pair it with a new, empty `ZIG_GLOBAL_CACHE_DIR`,
+  as in the examples. See the note under
+  [Building libghostty-vt](#building-libghostty-vt) for why.
 
 - `-Doptimize=ReleaseFast`: Build with optimizations enabled and safety
   checks disabled. This is the recommended build mode for distribution.
@@ -425,13 +438,15 @@ headers 1.0.0, library 1.0.0
 
 | Tier | Meaning                    | Platforms                                                                                                                                         |
 | ---- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Built and tested in CI     | Linux x86_64 and aarch64 (glibc and musl), macOS 13+, iOS 13+, FreeBSD x86_64 and aarch64, Windows x86_64 (gnu ABI), wasm32-freestanding, Android |
-| 2    | Built in CI but not tested | riscv32 and thumb freestanding                                                                                                                    |
-| 3    | Best effort, not in CI     | wasm32-wasi, illumos, Windows arm64, 32-bit x86                                                                                                   |
+| 1    | Built and tested in CI     | Linux x86_64 and aarch64 (glibc and musl), macOS 14+, iOS 13+, FreeBSD x86_64 and aarch64, Windows x86_64 (gnu ABI), wasm32-freestanding, Android |
+| 2    | Built in CI but not tested | riscv32 and thumb freestanding, Windows aarch64 (gnu ABI), macOS 11 to 13                                                                         |
+| 3    | Best effort, not in CI     | wasm32-wasi, illumos, 32-bit x86                                                                                                                  |
 
 On Windows, the library is built for the gnu ABI, which is what Zig picks
 by default. Programs built with MSVC can still link it through the import
-library, and CI does this for the CMake examples.
+library, and CI does this for the CMake examples. Each release also
+publishes a prebuilt zip for Windows aarch64. It is built like the x86_64
+zip but isn't run, so it stays Tier 2.
 
 ## WebAssembly
 

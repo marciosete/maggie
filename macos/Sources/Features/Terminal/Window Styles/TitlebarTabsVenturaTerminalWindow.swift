@@ -5,9 +5,9 @@ class TitlebarTabsVenturaTerminalWindow: TerminalWindow {
     // This style draws its own tab bar in the titlebar.
     override var supportsTabSidebar: Bool { false }
 
-    /// Titlebar tabs can't support the update accessory because of the way we layout
+    /// Titlebar tabs can't support the pill accessory because of the way we layout
     /// the native tabs back into the menu bar.
-    override var supportsUpdateAccessory: Bool { false }
+    override var supportsPillAccessory: Bool { false }
 
     /// This is used to determine if certain elements should be drawn light or dark and should
     /// be updated whenever the window background color or surrounding elements changes.
