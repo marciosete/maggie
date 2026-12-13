@@ -86,6 +86,13 @@ iconutil -c icns "$ROOT/fork/icon/Maggie.iconset" -o "$OUT/Contents/Resources/Ma
 "$PLISTBUDDY" -c "Set :CFBundleIconFile Maggie" "$PLIST"
 "$PLISTBUDDY" -c "Delete :CFBundleIconName" "$PLIST" 2>/dev/null || true
 
+# The signature seals each resource by its file name. The disk image (HFS+) and Finder
+# spell accented names decomposed, so a theme such as "Wixárika" spelled any other way
+# breaks the signature of the copy in the image, and Apple won't notarize it. The
+# caller signs after this.
+echo "==> Decomposing accented file names"
+"$ROOT/.github/scripts/macos-nfd-filenames.sh" "$OUT"
+
 echo "==> Setting the update feed key"
 # Updates are verified against this key, never Ghostty's. Without it the app can't
 # take an update from the feed, so a build from a checkout without the key is still

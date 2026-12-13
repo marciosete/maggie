@@ -32,6 +32,12 @@ xattr -wx com.apple.FinderInfo \
     "00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00" \
     "$MOUNT"
 sync
+# The app must still match its signature as the image holds it.
+if ! codesign --verify --deep --strict "$MOUNT/$(basename "$APP")"; then
+    hdiutil detach -quiet "$MOUNT"
+    echo "error: the app's signature doesn't survive the disk image" >&2
+    exit 1
+fi
 hdiutil detach -quiet "$MOUNT"
 
 rm -f "$OUT"

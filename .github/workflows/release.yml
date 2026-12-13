@@ -198,8 +198,12 @@ jobs:
       - name: Notarize DMG
         if: env.HAS_NOTARIZATION == 'true'
         run: |
-          xcrun notarytool submit Maggie.dmg --keychain-profile notary --wait
-          xcrun stapler staple Maggie.dmg
+          xcrun notarytool submit Maggie.dmg --keychain-profile notary --wait | tee notary.txt
+          # A rejected submission fails here; Apple's log says why.
+          xcrun stapler staple Maggie.dmg || {
+            xcrun notarytool log "$(awk '$1 == "id:" { print $2; exit }' notary.txt)" --keychain-profile notary
+            exit 1
+          }
 
       - name: Appcast
         if: env.HAS_SPARKLE_KEY == 'true'
