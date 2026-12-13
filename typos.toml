@@ -93,6 +93,8 @@ WRONLY = "WRONLY"
 tese = "tese"
 # mach_timebase_info's numerator field
 numer = "numer"
+# "a" then "ls", typed in a Maggie Mobile test
+als = "als"
 
 [type.po]
 extend-glob = ["*.po"]
